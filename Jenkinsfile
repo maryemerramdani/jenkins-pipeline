@@ -7,11 +7,14 @@ pipeline {
             steps {
                 withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
                     sh """
-                        mvn clean verify sonar:sonar \
+                        docker run --rm \
+                        -e SONAR_HOST_URL="http://172.17.0.1:9000" \
+                        -e SONAR_TOKEN="\${SONAR_TOKEN}" \
+                        -v "\$(pwd):/usr/src" \
+                        sonarsource/sonar-scanner-cli \
                         -Dsonar.projectKey=jenkins-pipeline \
-                        -Dsonar.projectName='jenkins-pipeline' \
-                        -Dsonar.host.url=http://172.17.0.1:9000 \
-                        -Dsonar.token=\${SONAR_TOKEN}
+                        -Dsonar.projectName=jenkins-pipeline \
+                        -Dsonar.sources=.
                     """
                 }
             }
